@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>قفل التطبيقات - هلال</title>
+  <style>
+    body {
+      margin: 0; padding: 16px; min-height: 100vh;
+      font-family: system-ui, sans-serif; color: #fff;
+      background-color: #121212; background-size: cover; background-position: center;
+    }
+    .card {
+      background: rgba(0, 0, 0, 0.78); padding: 20px;
+      border-radius: 16px; backdrop-filter: blur(6px); max-width: 500px; margin: auto;
+    }
+    .status { background: #1e293b; padding: 12px; border-radius: 10px; margin-bottom: 15px; font-size: 14px; }
+    .app-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #333; }
+    select, input, button { padding: 8px 12px; border-radius: 8px; border: none; font-size: 14px; }
+    select { background: #262626; color: #fff; border: 1px solid #555; }
+    .btn { background: #10b981; color: #fff; font-weight: bold; width: 100%; margin-top: 12px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 style="text-align:center; margin-top:0;">🛡️ قفل التطبيقات الشخصي</h2>
+
+    <div class="status" id="remoteBox">
+      <div>حالة النظام: <strong id="sysState" style="color:#00e676;">يعمل محلياً (بدون نت) ✅</strong></div>
+      <div id="remoteMsg" style="margin-top:6px; color:#cbd5e1;"></div>
+      <a id="remoteLink" href="#" target="_blank" style="display:none; color:#38bdf8; margin-top:6px;">🔗 فتح الرابط المرسل من لوحة التحكم</a>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.1); padding:12px; border-radius:10px; margin-bottom:16px;">
+      <label style="display:block; margin-bottom:8px; font-weight:bold;">🖼️ اختر صورتك كخلفية للتطبيق:</label>
+      <input type="file" id="bgPicker" accept="image/*" style="width:100%; color:#fff;">
+    </div>
+
+    <h3 style="border-bottom:1px solid #444; padding-bottom:8px;">📱 التطبيقات ونوع الحماية</h3>
+    <div id="appsList"></div>
+
+    <div style="display:flex; gap:8px; margin-top:15px;">
+      <input type="text" id="newAppName" placeholder="أضف اسم تطبيق جديد..." style="flex:1; background:#262626; color:#fff;">
+      <button onclick="addApp()" style="background:#3b82f6; color:#fff;">إضافة</button>
+    </div>
+  </div>
+
+  <script>
+    // استرجاع صورتك الشخصية كخلفية بدون نت
+    const savedBg = localStorage.getItem('hilal_bg');
+    if (savedBg) document.body.style.backgroundImage = `url(${savedBg})`;
+
+    document.getElementById('bgPicker').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function() {
+        document.body.style.backgroundImage = `url(${reader.result})`;
+        localStorage.setItem('hilal_bg', reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // قائمة التطبيقات المحمية (تُحفظ في ذاكرة الهاتف بدون نت)
+    let apps = JSON.parse(localStorage.getItem('hilal_apps')) || [
+      { name: 'واتساب', type: 'fingerprint' },
+      { name: 'الاستوديو', type: 'face' },
+      { name: 'الملاحظات', type: 'pin' },
+      { name: 'الملفات', type: 'voice' }
+    ];
+
+    function renderApps() {
+      const box = document.getElementById('appsList');
+      box.innerHTML = '';
+      apps.forEach((app, i) => {
+        box.innerHTML += `
+          <div class="app-row">
+            <strong>${app.name}</strong>
+            <select onchange="changeType(${i}, this.value)">
+              <option value="pin" ${app.type==='pin'?'selected':''}>🔢 رمز سري</option>
+              <option value="fingerprint" ${app.type==='fingerprint'?'selected':''}>👆 بصمة الإصبع</option>
+              <option value="face" ${app.type==='face'?'selected':''}>👤 بصمة الوجه</option>
+              <option value="voice" ${app.type==='voice'?'selected':''}>🎙️ بصمة الصوت</option>
+            </select>
+          </div>`;
+      });
+      localStorage.setItem('hilal_apps', JSON.stringify(apps));
+    }
+
+    function changeType(index, val) {
+      apps[index].type = val;
+      localStorage.setItem('hilal_apps', JSON.stringify(apps));
+    }
+
+    function addApp() {
+      const name = document.getElementById('newAppName').value.trim();
+      if (!name) return;
+      apps.push({ name, type: 'fingerprint' });
+      document.getElementById('newAppName').value = '';
+      renderApps();
+    }
+
+    renderApps();
+
+    // الاتصال بأداة التحكم عن بُعد (control.json) عند توفر الإنترنت
+    fetch('https://githubusercontent.com' + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        localStorage.setItem('hilal_remote', JSON.stringify(data));
+        applyRemote(data);
+      })
+      .catch(() => {
+        const cached = JSON.parse(localStorage.getItem('hilal_remote'));
+        if (cached) applyRemote(cached);
+      });
+
+    function applyRemote(data) {
+      if (data.message) document.getElementById('remoteMsg').innerText = data.message;
+      if (data.forceLockAll) {
+        document.getElementById('sysState').innerText = 'قفل شامل مفعل عن بُعد 🔒';
+        document.getElementById('sysState').style.color = '#ff5252';
+      }
+      if (data.customUrl) {
+        const link = document.getElementById('remoteLink');
+        link.href = data.customUrl;
+        link.style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>
