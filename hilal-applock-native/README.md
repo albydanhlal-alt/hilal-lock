@@ -10,6 +10,17 @@
 - طلب الوصول للاستخدام والظهور فوق التطبيقات عبر شاشات إعدادات Android الرسمية.
 - يخزّن إعدادات القفل بمفتاح AES-GCM مولّد ومحفوظ في Android Keystore.
 - أيقونة مشغّل بدرع أزرق متوهج ونمط مستوحى من الأرقام الثنائية.
+- يمنح فتح القفل سماحًا لجلسة الاستخدام الحالية فقط؛ عند مغادرة التطبيق المحدد ثم فتحه مجددًا تعود شاشة القفل.
+
+## تنظيم الكود
+
+- `AppLockService`: دورة حياة خدمة الحماية والإشعار الدائم.
+- `ForegroundAppTracker`: قراءة آخر تطبيق انتقل إلى المقدمة من UsageStatsManager.
+- `UnlockSession`: منطق سماح جلسة فتح واحدة وإعادة القفل عند مغادرة التطبيق.
+- `LockScreenOverlay`: بناء شاشة القفل ومعالجة الرمز والصورة وطلب طرق المصادقة.
+- `MainActivity`: شاشة الإعدادات والصلاحيات وربط تدفقات المصادقة.
+- `LaunchableAppRepository` و`VoicePhraseAuthenticator`: جلب التطبيقات والتحقق من عبارة الصوت على الجهاز.
+- `SecureStore`: تشفير الإعدادات محليًا.
 
 ## الصلاحيات وسلوك الصوت
 
@@ -22,7 +33,7 @@
 يلزم Android SDK (API 35)، وJDK 17، وGradle 8.11.1:
 
 ```sh
-gradle -p hilal-applock-native --no-daemon assembleDebug
+gradle -p hilal-applock-native --no-daemon :app:testDebugUnitTest :app:assembleDebug
 ```
 
 يبني GitHub Actions APK تجريبيًا موقّعًا تلقائيًا عند تغيّر ملفات هذا المجلد، ويحفظه في Artifacts لمدة 14 يومًا. نزّل الأثر `hilal-applock-native-debug-apk` من تبويب Actions. توقيع debug مخصص للاختبار، وليس للنشر في متجر Play.

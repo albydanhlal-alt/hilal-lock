@@ -40,7 +40,7 @@ jobs:
           gradle-version: '8.11.1'
 
       - name: Build debug APK
-        run: gradle -p hilal-applock-native --no-daemon :app:assembleDebug
+        run: gradle -p hilal-applock-native --no-daemon :app:testDebugUnitTest :app:assembleDebug
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
