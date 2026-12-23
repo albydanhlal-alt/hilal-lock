@@ -1,4 +1,4 @@
-name: Build APK
+name: Build Hilal AppLock Pro
 on: [push]
 jobs:
   build:
@@ -12,9 +12,22 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Build Android
-        run: mkdir -p www && cp index.html www/ && npm init -y && npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 && npx cap init "HilalAppLock" "com.hilal.applock" --web-dir=www && npx cap add android && npx cap sync android && cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Build Full Native AppLock
+        run: |
+          sudo apt-get update && sudo apt-get install -y imagemagick
+          mkdir -p www && cp index.html www/ && cp control.json www/ 2>/dev/null || true
+          npm init -y && npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "HilalAppLock" "com.hilal.applock" --web-dir=www && npx cap add android
+          convert -size 512x512 radial-gradient:#0a192f-#020617 -fill "#0284c7" -stroke "#38bdf8" -strokewidth 6 -draw "path 'M 256,55 L 425,115 L 425,255 C 425,365 256,445 256,445 C 256,445 87,365 87,255 L 87,115 Z'" -fill "#0f172a" -stroke "#7dd3fc" -strokewidth 4 -draw "roundrectangle 196,215 316,315 18,18" -fill "none" -stroke "#38bdf8" -strokewidth 14 -draw "arc 216,155 296,235 180,360" -fill "#38bdf8" -stroke "none" -draw "circle 256,255 256,268" -draw "polygon 249,265 263,265 267,292 245,292" -font DejaVu-Sans-Mono-Bold -pointsize 13 -fill "#38bdf8" -gravity South -annotate +0+22 "01001000 01101001 01101100 01100001 01101100\n01000100 01100101 01110110" app_icon.png
+          for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do mkdir -p android/app/src/main/res/$d && cp app_icon.png android/app/src/main/res/$d/ic_launcher.png && cp app_icon.png android/app/src/main/res/$d/ic_launcher_round.png; done
+          sed -i 's/dependencies {/dependencies {\n    implementation "androidx.biometric:biometric:1.1.0"/' android/app/build.gradle
+          M="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/res\/android">/res\/android" xmlns:tools="http:\/\/https://android.com\/tools">/' $M
+          sed -i 's/<application/<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" \/>\n<uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" \/>\n<uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" \/>\n<uses-permission android:name="android.permission.USE_BIOMETRIC" \/>\n<uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n<uses-permission android:name="android.permission.CAMERA" \/>\n<uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>\n<uses-permission android:name="android.permission.INTERNET" \/>\n<application/' $M
+          sed -i 's/<\/application>/<service android:name=".AppLockService" android:exported="false" \/>\n<\/application>/' $M
+          python3 setup_native.py
+          npx cap sync android && cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Hilal-AppLock
+          name: Hilal-AppLock-Pro
           path: android/app/build/outputs/apk/debug/app-debug.apk
