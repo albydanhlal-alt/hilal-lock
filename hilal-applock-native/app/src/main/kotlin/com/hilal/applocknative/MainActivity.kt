@@ -614,6 +614,16 @@ class MainActivity : FragmentActivity() {
             setPadding(0, dp(4), 0, dp(4))
         }
 
+    private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(this).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            if (bold) setTypeface(typeface, Typeface.BOLD)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(4), 0, dp(4))
+        }
+
     private fun rounded(fill: String, stroke: String) = GradientDrawable().apply {
         setColor(Color.parseColor(fill))
         setStroke(dp(1), Color.parseColor(stroke))
