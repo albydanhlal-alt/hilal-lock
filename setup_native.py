@@ -1,10 +1,5 @@
 import os
 
-with open("android/app/build.gradle", "r") as f:
-    g = f.read()
-with open("android/app/build.gradle", "w") as f:
-    f.write(g.replace("dependencies {", 'dependencies {\n    implementation "androidx.biometric:biometric:1.1.0"'))
-
 mp = "android/app/src/main/AndroidManifest.xml"
 with open(mp, "r") as f:
     m = f.read()
@@ -47,13 +42,13 @@ public class AppLockService extends Service {
 }'''
 
 act = '''package com.hilal.applock;
-import android.app.AppOpsManager; import android.content.*; import android.content.pm.*; import android.graphics.*; import android.graphics.drawable.Drawable;
-import android.net.Uri; import android.os.Bundle; import android.provider.Settings; import android.util.Base64; import android.webkit.*;
-import androidx.annotation.NonNull; import androidx.biometric.BiometricPrompt; import androidx.core.content.ContextCompat;
-import com.getcapacitor.BridgeActivity; import org.json.*; import java.io.ByteArrayOutputStream; import java.util.*; import java.util.concurrent.Executor;
+import android.app.*; import android.app.usage.*; import android.content.*; import android.content.pm.*;
+import android.graphics.*; import android.graphics.drawable.Drawable; import android.net.Uri;
+import android.os.Bundle; import android.provider.Settings; import android.util.Base64; import android.webkit.*;
+import com.getcapacitor.BridgeActivity; import org.json.*; import java.io.ByteArrayOutputStream;
 public class MainActivity extends BridgeActivity {
     private String target = "";
-    public void onCreate(Bundle b) {
+    @Override public void onCreate(Bundle b) {
         super.onCreate(b);
         WebView w = getBridge().getWebView();
         w.getSettings().setJavaScriptEnabled(true);
@@ -61,11 +56,17 @@ public class MainActivity extends BridgeActivity {
         startService(new Intent(this, AppLockService.class));
         handle(getIntent());
     }
-    protected void onNewIntent(Intent i) { super.onNewIntent(i); handle(i); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); handle(i); }
     private void handle(Intent i) {
         if (i != null && i.hasExtra("LOCKED_PKG")) {
             target = i.getStringExtra("LOCKED_PKG");
             getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript("triggerLockScreen('" + target + "')", null));
+        }
+    }
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == 777 && res == RESULT_OK) {
+            getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript("onUnlockSuccess()", null));
         }
     }
     public class Bridge {
@@ -94,12 +95,9 @@ public class MainActivity extends BridgeActivity {
         }
         @JavascriptInterface public void saveLockedApps(String csv, boolean f) { getSharedPreferences("HilalLockPrefs", MODE_PRIVATE).edit().putString("locked_apps", csv).putBoolean("force_all", f).apply(); }
         @JavascriptInterface public void authenticateBiometric() {
-            runOnUiThread(() -> {
-                BiometricPrompt bp = new BiometricPrompt(MainActivity.this, ContextCompat.getMainExecutor(MainActivity.this), new BiometricPrompt.AuthenticationCallback() {
-                    public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult r) { getBridge().getWebView().evaluateJavascript("onUnlockSuccess()", null); }
-                });
-                bp.authenticate(new BiometricPrompt.PromptInfo.Builder().setTitle("حماية الهلال").setSubtitle("استخدم البصمة أو الوجه").setNegativeButtonText("إلغاء").build());
-            });
+            KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+            Intent i = km.createConfirmDeviceCredentialIntent("حماية الهلال الذكية", "استخدم بصمة الإصبع أو الوجه لفتح القفل");
+            if (i != null) startActivityForResult(i, 777);
         }
         @JavascriptInterface public void unlockSuccessClose() { AppLockService.lastUnlocked = target; moveTaskToBack(true); }
     }
