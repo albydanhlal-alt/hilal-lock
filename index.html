@@ -1,131 +1,87 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>قفل التطبيقات - هلال</title>
-  <style>
-    body {
-      margin: 0; padding: 16px; min-height: 100vh;
-      font-family: system-ui, sans-serif; color: #fff;
-      background-color: #121212; background-size: cover; background-position: center;
-    }
-    .card {
-      background: rgba(0, 0, 0, 0.78); padding: 20px;
-      border-radius: 16px; backdrop-filter: blur(6px); max-width: 500px; margin: auto;
-    }
-    .status { background: #1e293b; padding: 12px; border-radius: 10px; margin-bottom: 15px; font-size: 14px; }
-    .app-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #333; }
-    select, input, button { padding: 8px 12px; border-radius: 8px; border: none; font-size: 14px; }
-    select { background: #262626; color: #fff; border: 1px solid #555; }
-    .btn { background: #10b981; color: #fff; font-weight: bold; width: 100%; margin-top: 12px; cursor: pointer; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>درع الهلال للحماية</title>
+<style>
+:root{--bg:#050b14;--card:#0f172a;--primary:#0ea5e9;--accent:#38bdf8;--gold:#f59e0b;--text:#f8fafc;--muted:#94a3b8;--danger:#ef4444;--success:#10b981;}
+*{box-sizing:border-box;font-family:system-ui,sans-serif;user-select:none;}
+body{margin:0;background:var(--bg);color:var(--text);padding-bottom:70px;}
+.header{background:linear-gradient(135deg,#0284c7,#0f172a);padding:22px 15px;border-bottom-left-radius:26px;border-bottom-right-radius:26px;box-shadow:0 8px 25px rgba(14,165,233,0.25);text-align:center;}
+.header h1{margin:0;font-size:21px;}
+.binary{font-family:monospace;font-size:10px;color:var(--accent);margin-top:4px;}
+.admin{background:rgba(245,158,11,0.15);border:1px solid var(--gold);color:#fde68a;margin:12px;padding:10px 14px;border-radius:14px;font-size:13px;display:flex;justify-content:space-between;align-items:center;}
+.admin button{background:var(--gold);color:#000;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;}
+.tabs{display:flex;gap:8px;padding:0 12px;margin-top:10px;}
+.tab{flex:1;padding:11px 5px;background:var(--card);border:1px solid #1e293b;border-radius:12px;text-align:center;color:var(--muted);font-weight:bold;font-size:13px;}
+.tab.active{background:var(--primary);color:#fff;border-color:var(--accent);}
+.sec{display:none;padding:12px;}.sec.active{display:block;}
+.card{background:var(--card);border:1px solid #1e293b;border-radius:16px;padding:14px;margin-bottom:12px;}
+.title{font-size:15px;font-weight:bold;margin-bottom:10px;color:var(--accent);display:flex;justify-content:space-between;}
+.btn{width:100%;padding:13px;border-radius:12px;border:none;background:linear-gradient(90deg,#0284c7,#0ea5e9);color:#fff;font-size:14px;font-weight:bold;margin-top:8px;}
+.app-item{display:flex;align-items:center;justify-content:space-between;padding:10px;background:#1e293b66;border-radius:12px;margin-bottom:8px;}
+.app-info{display:flex;align-items:center;gap:10px;overflow:hidden;}.app-info img{width:40px;height:40px;border-radius:10px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.box{background:#1e293b88;border:2px solid transparent;padding:12px;border-radius:14px;text-align:center;font-size:13px;}
+.box.sel{border-color:var(--accent);background:rgba(14,165,233,0.18);}
+#lockOverlay{position:fixed;inset:0;background:var(--bg);z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;padding:15px;}
+.dots{display:flex;gap:10px;margin:14px 0;}.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);}.dot.on{background:var(--accent);}
+.pad{display:grid;grid-template-columns:repeat(3,68px);gap:12px;}
+.k{height:68px;border-radius:50%;background:var(--card);border:1px solid #334155;color:#fff;font-size:20px;font-weight:bold;display:flex;align-items:center;justify-content:center;}
+</style>
 </head>
 <body>
-  <div class="card">
-    <h2 style="text-align:center; margin-top:0;">🛡️ قفل التطبيقات الشخصي</h2>
-
-    <div class="status" id="remoteBox">
-      <div>حالة النظام: <strong id="sysState" style="color:#00e676;">يعمل محلياً (بدون نت) ✅</strong></div>
-      <div id="remoteMsg" style="margin-top:6px; color:#cbd5e1;"></div>
-      <a id="remoteLink" href="#" target="_blank" style="display:none; color:#38bdf8; margin-top:6px;">🔗 فتح الرابط المرسل من لوحة التحكم</a>
-    </div>
-
-    <div style="background:rgba(255,255,255,0.1); padding:12px; border-radius:10px; margin-bottom:16px;">
-      <label style="display:block; margin-bottom:8px; font-weight:bold;">🖼️ اختر صورتك كخلفية للتطبيق:</label>
-      <input type="file" id="bgPicker" accept="image/*" style="width:100%; color:#fff;">
-    </div>
-
-    <h3 style="border-bottom:1px solid #444; padding-bottom:8px;">📱 التطبيقات ونوع الحماية</h3>
-    <div id="appsList"></div>
-
-    <div style="display:flex; gap:8px; margin-top:15px;">
-      <input type="text" id="newAppName" placeholder="أضف اسم تطبيق جديد..." style="flex:1; background:#262626; color:#fff;">
-      <button onclick="addApp()" style="background:#3b82f6; color:#fff;">إضافة</button>
+<div class="header"><h1>🛡️ درع الهلال للحماية</h1><div class="binary">01001000 01101001 01101100 01100001 01101100</div></div>
+<div class="admin"><span id="aMsg">أهلاً بك في تطبيق الهلال</span><button onclick="window.open(aUrl,'_blank')">فتح</button></div>
+<div class="tabs">
+  <div class="tab active" onclick="tab('t1',this)">📱 التطبيقات</div>
+  <div class="tab" onclick="tab('t2',this)">🔐 طرق القفل</div>
+  <div class="tab" onclick="tab('t3',this)">⚙️ الإعدادات</div>
+</div>
+<div id="t1" class="sec active"><div class="card"><div class="title"><span>تطبيقات الهاتف</span><span onclick="loadApps()">🔄</span></div><div id="list">جاري التحميل...</div></div></div>
+<div id="t2" class="sec">
+  <div class="card"><div class="title"><span>طريقة الفتح</span></div>
+    <div class="grid">
+      <div class="box sel" onclick="setM('bio',this)">👆👤<br>بصمة/وجه</div>
+      <div class="box" onclick="setM('voice',this)">🎙️<br>بصمة صوت</div>
+      <div class="box" onclick="setM('pic',this)">🖼️<br>قفل صورة</div>
+      <div class="box" onclick="setM('pin',this)">🔢<br>رمز سري</div>
     </div>
   </div>
-
-  <script>
-    // استرجاع صورتك الشخصية كخلفية بدون نت
-    const savedBg = localStorage.getItem('hilal_bg');
-    if (savedBg) document.body.style.backgroundImage = `url(${savedBg})`;
-
-    document.getElementById('bgPicker').addEventListener('change', function(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function() {
-        document.body.style.backgroundImage = `url(${reader.result})`;
-        localStorage.setItem('hilal_bg', reader.result);
-      };
-      reader.readAsDataURL(file);
-    });
-
-    // قائمة التطبيقات المحمية (تُحفظ في ذاكرة الهاتف بدون نت)
-    let apps = JSON.parse(localStorage.getItem('hilal_apps')) || [
-      { name: 'واتساب', type: 'fingerprint' },
-      { name: 'الاستوديو', type: 'face' },
-      { name: 'الملاحظات', type: 'pin' },
-      { name: 'الملفات', type: 'voice' }
-    ];
-
-    function renderApps() {
-      const box = document.getElementById('appsList');
-      box.innerHTML = '';
-      apps.forEach((app, i) => {
-        box.innerHTML += `
-          <div class="app-row">
-            <strong>${app.name}</strong>
-            <select onchange="changeType(${i}, this.value)">
-              <option value="pin" ${app.type==='pin'?'selected':''}>🔢 رمز سري</option>
-              <option value="fingerprint" ${app.type==='fingerprint'?'selected':''}>👆 بصمة الإصبع</option>
-              <option value="face" ${app.type==='face'?'selected':''}>👤 بصمة الوجه</option>
-              <option value="voice" ${app.type==='voice'?'selected':''}>🎙️ بصمة الصوت</option>
-            </select>
-          </div>`;
-      });
-      localStorage.setItem('hilal_apps', JSON.stringify(apps));
-    }
-
-    function changeType(index, val) {
-      apps[index].type = val;
-      localStorage.setItem('hilal_apps', JSON.stringify(apps));
-    }
-
-    function addApp() {
-      const name = document.getElementById('newAppName').value.trim();
-      if (!name) return;
-      apps.push({ name, type: 'fingerprint' });
-      document.getElementById('newAppName').value = '';
-      renderApps();
-    }
-
-    renderApps();
-
-    // الاتصال بأداة التحكم عن بُعد (control.json) عند توفر الإنترنت
-    fetch('https://githubusercontent.com' + Date.now())
-      .then(r => r.json())
-      .then(data => {
-        localStorage.setItem('hilal_remote', JSON.stringify(data));
-        applyRemote(data);
-      })
-      .catch(() => {
-        const cached = JSON.parse(localStorage.getItem('hilal_remote'));
-        if (cached) applyRemote(cached);
-      });
-
-    function applyRemote(data) {
-      if (data.message) document.getElementById('remoteMsg').innerText = data.message;
-      if (data.forceLockAll) {
-        document.getElementById('sysState').innerText = 'قفل شامل مفعل عن بُعد 🔒';
-        document.getElementById('sysState').style.color = '#ff5252';
-      }
-      if (data.customUrl) {
-        const link = document.getElementById('remoteLink');
-        link.href = data.customUrl;
-        link.style.display = 'block';
-      }
-    }
-  </script>
-</body>
-</html>
+  <div class="card"><div class="title"><span>الرمز (4 أرقام)</span></div><input id="pIn" type="password" maxlength="4" style="width:100%;padding:10px;border-radius:8px;background:#050b14;color:#fff;border:1px solid #334155;text-align:center;"><button class="btn" onclick="localStorage.setItem('uPin',document.getElementById('pIn').value);alert('تم الحفظ')">حفظ الرمز</button></div>
+  <div class="card"><div class="title"><span>الكلمة الصوتية</span></div><input id="vIn" type="text" placeholder="مثال: افتح يا هلال" style="width:100%;padding:10px;border-radius:8px;background:#050b14;color:#fff;border:1px solid #334155;"><button class="btn" onclick="localStorage.setItem('uVoice',document.getElementById('vIn').value);alert('تم الحفظ')">حفظ الصوت</button></div>
+  <div class="card"><div class="title"><span>صورة القفل (المس نقطة سرية)</span></div><input type="file" accept="image/*" onchange="upPic(event)"><img id="pImg" onclick="setPt(event)" style="display:none;width:100%;max-height:180px;object-fit:contain;margin-top:8px;border-radius:10px;"></div>
+</div>
+<div id="t3" class="sec">
+  <div class="card"><div class="title"><span>صلاحيات النظام</span></div>
+    <div>1. الظهور في الأعلى: <b id="sOv" style="color:var(--danger)">غير مفعل</b><button class="btn" onclick="if(window.HilalNative)HilalNative.openOverlaySettings()">فتح إعدادات الظهور</button></div><br>
+    <div>2. الوصول للاستخدام: <b id="sUs" style="color:var(--danger)">غير مفعل</b><button class="btn" onclick="if(window.HilalNative)HilalNative.openUsageSettings()">فتح إعدادات الاستخدام</button></div>
+    <button class="btn" style="background:#1e293b;border:1px solid var(--accent)" onclick="chkP()">فحص الصلاحيات</button>
+  </div>
+</div>
+<div id="lockOverlay">
+  <div style="font-size:34px">🔒</div><h3 style="margin:6px 0">التطبيق محمي بواسطة الهلال</h3><p id="lSub" style="color:var(--muted);font-size:12px">أدخل الرمز أو البصمة/الصوت</p>
+  <img id="lPic" onclick="verPt(event)" style="display:none;max-width:220px;max-height:150px;border-radius:12px;border:2px solid var(--accent);margin-bottom:8px;">
+  <div class="dots" id="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="pad">
+    <div class="k" onclick="pk('1')">1</div><div class="k" onclick="pk('2')">2</div><div class="k" onclick="pk('3')">3</div>
+    <div class="k" onclick="pk('4')">4</div><div class="k" onclick="pk('5')">5</div><div class="k" onclick="pk('6')">6</div>
+    <div class="k" onclick="pk('7')">7</div><div class="k" onclick="pk('8')">8</div><div class="k" onclick="pk('9')">9</div>
+    <div class="k" onclick="vUn()">🎙️</div><div class="k" onclick="pk('0')">0</div><div class="k" onclick="bUn()">👆</div>
+  </div>
+</div>
+<script>
+let lSet=new Set(JSON.parse(localStorage.getItem('lApps')||'[]')),fAll=false,aUrl="https://google.com",cPin="";
+fetch('https://githubusercontent.com).then(r=>r.json()).then(d=>{if(d.message)document.getElementById('aMsg').innerText=d.message;if(d.customUrl)aUrl=d.customUrl;if(typeof d.forceLockAll==='boolean'){fAll=d.forceLockAll;sync();}}).catch(()=>{});
+function tab(id,el){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById(id).classList.add('active');el.classList.add('active');if(id==='t3')chkP();}
+function chkP(){if(!window.HilalNative)return;const p=JSON.parse(HilalNative.checkPermissions());document.getElementById('sOv').innerText=p.overlay?"مفعل ✅":"غير مفعل ❌";document.getElementById('sOv').style.color=p.overlay?"var(--success)":"var(--danger)";document.getElementById('sUs').innerText=p.usage?"مفعل ✅":"غير مفعل ❌";document.getElementById('sUs').style.color=p.usage?"var(--success)":"var(--danger)";}
+function loadApps(){const l=document.getElementById('list');if(!window.HilalNative){l.innerHTML="ثبت التطبيق على أندرويد";return;}const apps=JSON.parse(HilalNative.getInstalledApps());l.innerHTML="";apps.forEach(a=>{const c=lSet.has(a.pkg)?"checked":"";l.innerHTML+=`<div class="app-item"><div class="app-info"><img src="${a.icon}"><b>${a.name}</b></div><input type="checkbox" style="width:22px;height:22px" ${c} onchange="tog('${a.pkg}',this.checked)"></div>`;});}
+function tog(p,on){if(on)lSet.add(p);else lSet.delete(p);localStorage.setItem('lApps',JSON.stringify([...lSet]));sync();}
+function sync(){if(window.HilalNative)HilalNative.saveLockedApps([...lSet].join(','),fAll);}
+function setM(m,el){document.querySelectorAll('.box').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');localStorage.setItem('lM',m);}
+function upPic(e){const r=new FileReader();r.onload=()=>{localStorage.setItem('sPic',r.result);const i=document.getElementById('pImg');i.src=r.result;i.style.display='block';alert('المس نقطة على الصورة لحفظها');};r.readAsDataURL(e.target.files[0]);}
+function setPt(e){const r=e.target.getBoundingClientRect();localStorage.setItem('pPt',JSON.stringify({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}));alert('✅ تم حفظ النقطة السرية');}
+function triggerLockScreen(){document.getElementById('lockOverlay').style.display='flex';cPin="";uDots();const m=localStorage.getItem('lM')||'bio',p=localStorage.getItem('sPic'),b=document.getElementById('lPic');if(m==='pic'&&p){b.src=p;b.style.display='block';}else b.style.display='none';if(m==='bio')bUn();if(m==='voice')vUn();}
+function pk(k){if(cPin.length<4){cPin+=k;uDots();if(cPin.length===4){if(cPin===(localStorage.getItem('uPin')||'1234'))onUnlockSuccess();else{cPin="";uDots();alert('رمز خاطئ');}}}}
+function uDots(){document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i<cPin.length));}
