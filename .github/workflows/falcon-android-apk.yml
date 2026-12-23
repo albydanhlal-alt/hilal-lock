@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build Falcon ARM64 APK
+    name: Build installable Falcon ARM64 debug APK
     runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
@@ -59,12 +59,12 @@ jobs:
 
       - name: Build APK
         working-directory: falcon-app
-        run: npx tauri android build --apk --target aarch64 --ci
+        run: npx tauri android build --debug --apk --target aarch64 --ci
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: falcon-android-arm64-apk
+          name: falcon-android-arm64-debug-apk
           path: falcon-app/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 14

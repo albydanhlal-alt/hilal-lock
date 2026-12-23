@@ -24,11 +24,11 @@ npm run tauri:build
 
 ## بناء Android APK
 
-يبدأ سير العمل تلقائيًا عند كل دفع إلى `main`، ويمكن تشغيله يدويًا من تبويب **Actions**. ينشئ APK لمعمارية ARM64 ويحفظه كأثر بناء قابل للتنزيل لمدة 14 يومًا. كما يمكن البناء محليًا بعد تثبيت Android SDK وNDK وJava 17:
+يبدأ سير العمل تلقائيًا عند كل دفع إلى `main`، ويمكن تشغيله يدويًا من تبويب **Actions**. ينشئ APK تجريبيًا موقّعًا تلقائيًا لمعمارية ARM64 ويحفظه كأثر قابل للتنزيل والتثبيت للاختبار لمدة 14 يومًا. هذا توقيع debug وليس توقيع نشر رسمي. كما يمكن البناء محليًا بعد تثبيت Android SDK وNDK وJava 17:
 
 ```sh
 npx tauri android init
-npx tauri android build --apk --target aarch64
+npx tauri android build --debug --apk --target aarch64
 ```
 
 ## حدود النسخة الحالية
