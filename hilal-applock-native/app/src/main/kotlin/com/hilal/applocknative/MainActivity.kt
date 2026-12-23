@@ -92,7 +92,7 @@ class MainActivity : FragmentActivity() {
                 override val toggleProtection = { this@MainActivity.toggleProtection() }
                 override val testBiometric = { authenticateBiometric(saveOnSuccess = false) }
                 override val testVoice = { startVoiceAuthentication(saveOnSuccess = false) }
-                override val choosePhoto = ::choosePhoto
+                override val choosePhoto: () -> Unit = { this@MainActivity.choosePhoto() }
 
                 override fun appsChanged(selected: Set<String>) = persistLockedPackages(selected)
 
