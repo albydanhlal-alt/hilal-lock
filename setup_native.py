@@ -12,12 +12,23 @@ pd = "android/app/src/main/java/com/hilal/applock"
 os.makedirs(pd, exist_ok=True)
 
 srv = '''package com.hilal.applock;
-import android.app.*; import android.app.usage.*; import android.content.*; import android.os.*; import java.util.*;
+import android.app.Service;
+import android.app.usage.UsageStats;
+import android.app.usage.UsageStatsManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.IBinder;
+import java.util.List;
+import java.util.SortedMap;
+import java.util.TreeMap;
+
 public class AppLockService extends Service {
     private Handler h = new Handler();
     public static String lastUnlocked = "";
     private Runnable r = new Runnable() { public void run() { chk(); h.postDelayed(this, 500); } };
-    public int onStartCommand(Intent i, int f, int s) { h.post(r); return START_STICKY; }
+    @Override public int onStartCommand(Intent i, int f, int s) { h.post(r); return START_STICKY; }
     private void chk() {
         UsageStatsManager u = (UsageStatsManager) getSystemService(Context.USAGE_STATS_SERVICE);
         long t = System.currentTimeMillis();
@@ -38,14 +49,32 @@ public class AppLockService extends Service {
             }
         }
     }
-    public IBinder onBind(Intent i) { return null; }
+    @Override public IBinder onBind(Intent i) { return null; }
 }'''
 
 act = '''package com.hilal.applock;
-import android.app.*; import android.app.usage.*; import android.content.*; import android.content.pm.*;
-import android.graphics.*; import android.graphics.drawable.Drawable; import android.net.Uri;
-import android.os.Bundle; import android.provider.Settings; import android.util.Base64; import android.webkit.*;
-import com.getcapacitor.BridgeActivity; import org.json.*; import java.io.ByteArrayOutputStream;
+import android.app.AppOpsManager;
+import android.app.KeyguardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.util.Base64;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+import com.getcapacitor.BridgeActivity;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.ByteArrayOutputStream;
+import java.util.List;
+
 public class MainActivity extends BridgeActivity {
     private String target = "";
     @Override public void onCreate(Bundle b) {
@@ -79,7 +108,8 @@ public class MainActivity extends BridgeActivity {
         }
         @JavascriptInterface public String getInstalledApps() {
             JSONArray a = new JSONArray(); PackageManager pm = getPackageManager();
-            for (ApplicationInfo app : pm.getInstalledApplications(PackageManager.GET_META_DATA)) {
+            List<ApplicationInfo> apps = pm.getInstalledApplications(PackageManager.GET_META_DATA);
+            for (ApplicationInfo app : apps) {
                 if (pm.getLaunchIntentForPackage(app.packageName) != null && !app.packageName.equals(getPackageName())) {
                     try {
                         JSONObject o = new JSONObject(); o.put("name", pm.getApplicationLabel(app).toString()); o.put("pkg", app.packageName);
@@ -103,6 +133,8 @@ public class MainActivity extends BridgeActivity {
     }
 }'''
 
-open(f"{pd}/AppLockService.java", "w").write(srv)
-open(f"{pd}/MainActivity.java", "w").write(act)
+with open(f"{pd}/AppLockService.java", "w") as f:
+    f.write(srv)
+with open(f"{pd}/MainActivity.java", "w") as f:
+    f.write(act)
 print("OK")
