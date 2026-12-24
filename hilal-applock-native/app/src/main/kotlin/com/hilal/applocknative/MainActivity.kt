@@ -238,7 +238,7 @@ class MainActivity : FragmentActivity() {
 
         val prompt = BiometricPrompt.PromptInfo.Builder()
             .setTitle(if (saveOnSuccess) "تأكيد الهوية" else "فتح القفل")
-            .setSubtitle("استخدم بصمة الإصبع أو الوجه أو قفل الجهاز")
+            .setSubtitle("تحقق بوجه أو بصمة مسجلين على الهاتف")
             .setAllowedAuthenticators(authenticators)
             .build()
         BiometricPrompt(
@@ -284,6 +284,7 @@ class MainActivity : FragmentActivity() {
             toast("تم التحقق بنجاح")
             return
         }
+        toast("تم التنفيذ")
         try {
             val intent = Intent(this, AppLockService::class.java).apply {
                 action = AppLockService.ACTION_UNLOCK
@@ -293,7 +294,7 @@ class MainActivity : FragmentActivity() {
             moveTaskToBack(true)
         } catch (error: Exception) {
             android.util.Log.e(TAG, "Could not return to the unlocked app", error)
-            toast("تم التحقق، لكن تعذّر إكمال فتح التطبيق")
+            toast("تعذّر إكمال فتح التطبيق: ${error.localizedMessage}")
         }
     }
 

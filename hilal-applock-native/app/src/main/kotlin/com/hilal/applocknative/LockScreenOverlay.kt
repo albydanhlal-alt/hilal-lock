@@ -50,7 +50,7 @@ internal class LockScreenOverlay(
             setShadowLayer(dp(20).toFloat(), 0f, 0f, Color.rgb(0, 149, 255))
         }, matchWrap())
         root.addView(label("درع الهلال", 27f, "#F1FAFF", bold = true), matchWrap())
-        root.addView(label("هذا التطبيق مقفل. اختر طريقة الفتح.", 15f, "#AFC7D8"), matchWrap())
+        root.addView(label("هذا التطبيق مقفل. اختر طريقة تحقق واحدة.", 15f, "#AFC7D8"), matchWrap())
 
         addSecretPhoto(root)
         addPinPad(root)
@@ -169,16 +169,16 @@ internal class LockScreenOverlay(
             methods.addView(methodButton("رمز سري") { updatePin("") })
         }
         if (settings.get(AppLockService.KEY_PHRASE).isNotBlank()) {
-            methods.addView(methodButton("عبارة صوتية") {
+            methods.addView(methodButton("الصوت فقط") {
                 requestAuthentication(AppLockService.ACTION_AUTH_VOICE)
             })
         }
         if (settings.get(AppLockService.KEY_PHOTO_URI).isNotBlank()) {
-            methods.addView(methodButton("صورة سرية") {
-                Toast.makeText(service, "اضغط على النقطة السرية في الصورة", Toast.LENGTH_SHORT).show()
+            methods.addView(methodButton("نقطة الصورة") {
+                Toast.makeText(service, "هذه صورة بنقطة سرية وليست تحققًا بالوجه", Toast.LENGTH_SHORT).show()
             })
         }
-        methods.addView(methodButton("بصمة / وجه") {
+        methods.addView(methodButton("الوجه / البصمة") {
             requestAuthentication(AppLockService.ACTION_AUTH_BIOMETRIC)
         })
         root.addView(methods, matchWrap().apply { topMargin = dp(10) })
@@ -244,7 +244,7 @@ internal class LockScreenOverlay(
         val target = packageName ?: return
         dismiss()
         onUnlocked(target)
-        Toast.makeText(service, "تم فتح القفل مؤقتًا", Toast.LENGTH_SHORT).show()
+        Toast.makeText(service, "تم التنفيذ", Toast.LENGTH_SHORT).show()
     }
 
     private fun methodButton(text: String, onClick: () -> Unit) = Button(service).apply {
